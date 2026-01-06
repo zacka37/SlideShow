@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SlideShow with Top-Level Folder</title>
+<style>
+  body {
+    margin: 0;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    position: relative;
+  }
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  #filename {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    color: white;
+    font-size: 16px;
+    background-color: rgba(0,0,0,0.5);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<img id="slide" src="" alt="Slideshow">
+<div id="filename"></div>
+
+<script>
+let images = [], index = 0;
+const imgElement = document.getElementById("slide");
+const filenameElement = document.getElementById("filename");
+
+// Fetch images from folder
+fetch("images.json?folder=Fletcher/Upload")
+  .then(r => r.json())
+  .then(list => {
+    images = list;
+    if(images.length === 0){
+      document.body.innerHTML = "<h2 style='color:white'>No images found!</h2>";
+      return;
+    }
+    showImage(0);
+    setInterval(showNextImage, 5000); // 5 seconds per slide
+  })
+  .catch(err => {
+    document.body.innerHTML = "<h2 style='color:white'>Failed to load images!</h2>";
+    console.error(err);
+  });
+
+function showImage(i) {
+  imgElement.src = "/" + images[i];
+
+  // Extract only the first folder (top-level) from the path
+  const parts = images[i].split("/");
+  const topFolder = parts.length > 1 ? parts[0] : parts[0];
+  filenameElement.textContent = topFolder;
+}
+
+function showNextImage(){
+  if(images.length === 0) return;
+  index = (index + 1) % images.length;
+  showImage(index);
+}
+</script>
+</body>
+</html>
